@@ -47,10 +47,10 @@ android/app/src/main/assets
 *-build
 *admob-id.xml
 
-build/
+build*/
 
 .vscode/
-
+.cache/
 .gradle/
 .externalNativeBuild
 .cxx/

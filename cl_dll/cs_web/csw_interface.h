@@ -6,6 +6,7 @@ void CSW_Init();
 bool CSW_Create( int w, int h, const char *url );
 void CSW_Shutdown();
 void CSW_Destroy();
+void CSW_SetVisible( bool visible );
 bool CSW_Active();
 void CSW_Reload();
 void CSW_LoadURL( const char *url );

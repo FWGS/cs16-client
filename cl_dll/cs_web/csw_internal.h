@@ -16,6 +16,7 @@ struct Api
 	ServoView *( *create )( const ServoViewConfig * );
 	void       ( *shutdown )();
 	void       ( *destroy )( ServoView * );
+	void       ( *set_visible )( ServoView *, bool );
 	void       ( *resize )( ServoView *, uint32_t, uint32_t );
     void       ( *reload )( ServoView * );
 	void       ( *load_url )( ServoView *, const char * );

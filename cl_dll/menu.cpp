@@ -83,6 +83,8 @@ int CHudMenu :: VidInit( void )
 
 int CHudMenu :: Draw( float flTime )
 {
+	if ( gHUD.m_MOTD.m_bShow ) // cause idk how to did it right
+		return 1;
 	// check for if menu is set to disappear
 	if ( m_flShutoffTime > 0 )
 	{
@@ -274,6 +276,8 @@ void CHudMenu::UserCmd_OldStyleMenuClose()
 
 void CHudMenu::ShowVGUIMenu( int menuType )
 {
+	if ( gHUD.m_MOTD.m_bShow ) // cause idk how to did it right
+		return;
 	int team = g_PlayerExtraInfo[gHUD.m_Scoreboard.m_iPlayerNum].teamnumber;
 	int haveCancel = team != TEAM_UNASSIGNED ? 1 : 0;
 

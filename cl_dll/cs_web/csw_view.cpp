@@ -20,7 +20,10 @@ bool CSW_Create( int w, int h, const char *url )
 	}
 
 	if( g.view )
+	{
+		g.api.load_url( g.view, url );
 		return true;
+	}
 
 	if( w <= 0 || h <= 0 )
 	{
@@ -77,6 +80,23 @@ void CSW_Destroy()
 	g.viewW = g.viewH = 0;
 	g.rx1 = g.ry1 = g.rx2 = g.ry2 = 0.0f;
 	g.hidpiSynced = 0;
+}
+
+void CSW_SetVisible( bool visible )
+{
+    if ( !g.view )
+        return;
+
+    // if ( !visible && g.tex )
+    // {
+    //     gRenderAPI.GL_FreeTexture( g.tex );
+    //     g.tex = 0;
+    //     g.lastMx = g.lastMy = -1;
+    //     g.sentPx = g.sentPy = -1.0f;
+    //     g.texW = g.texH = 0;
+    // }
+
+    g.api.set_visible( g.view, visible );
 }
 
 bool CSW_Active()

@@ -177,6 +177,7 @@ void CSW_Init()
 	BIND( create, "cs_web_create" );
 	BIND( shutdown, "cs_web_shutdown" );
 	BIND( destroy, "cs_web_destroy" );
+	BIND( set_visible, "cs_web_set_visible" );
 	BIND( resize, "cs_web_resize" );
     BIND( reload, "cs_web_reload" );
 	BIND( load_url, "cs_web_load_url" );

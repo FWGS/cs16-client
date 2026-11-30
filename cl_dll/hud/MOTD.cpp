@@ -101,7 +101,7 @@ void CHudMOTD :: Reset( void )
 		gMobileAPI.pfnTouchSetClientOnly( false );
 
 #ifdef _CSWEB_ENABLE
-	CSW_Destroy();
+	CSW_SetVisible( false );
 #endif
 }
 
@@ -141,7 +141,7 @@ bool CHudMOTD::CreateBrowser( const char *url )
 
 	if( g_iMobileAPIVersion )
 		gMobileAPI.pfnTouchSetClientOnly( true );
-
+	CSW_SetVisible( true );
 	return true;
 #else
 	return false;

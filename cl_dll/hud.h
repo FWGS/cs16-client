@@ -341,20 +341,28 @@ public:
 	int Draw( float flTime );
 	void Reset( void );
 
-	CHudMsgFunc(MOTD);
-	void Scroll( int dir );
-	void Scroll( float amount );
-	float scroll;
-	bool m_bShow;
-	cvar_t *cl_hide_motd;
+	CHudMsgFunc( MOTD );
+	CHudUserCmd( OpenURL );
+	CHudUserCmd( Refresh );
+	CHudUserCmd( Close );
 
-protected:
-	static int MOTD_DISPLAY_TIME;
+	int KeyEvent( int down, int keynum );
+	bool TouchEvent( int type, int fingerID, float x, float y, float dx, float dy );
+	bool CreateBrowser( const char *url );
+
+	bool m_bShow;
+	cvar_t *cl_motd_hide;
+
+private:
+	bool OverButton( int x, int y ) const;
+
+	int  m_iBtnX, m_iBtnY;       // OK button
+	int  m_iBrowserW, m_iBrowserH;
+	int  m_iFinger;              // tracked touch, -1 = none
+	int  m_iTouchX, m_iTouchY;   // touch start, real pixels
+	bool m_bOnButton;            // the touch started on OK
+	bool m_bDragged;
 	CUtlString m_szMOTD;
-	
-	int m_iLines;
-	int m_iMaxLength;
-	bool ignoreThisMotd;
 };
 
 

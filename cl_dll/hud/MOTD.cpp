@@ -77,7 +77,7 @@ int CHudMOTD :: Init( void )
 	HOOK_COMMAND( gHUD.m_MOTD, "cl_motd_refresh", Refresh );
 
 	cl_motd_hide = CVAR_CREATE( "cl_motd_hide", "0", FCVAR_ARCHIVE ); // hide motd
-	Reset();
+	Deactivate();
 
 	return 1;
 }
@@ -88,7 +88,7 @@ int CHudMOTD :: VidInit( void )
 	return 1;
 }
 
-void CHudMOTD :: Reset( void )
+void CHudMOTD :: Deactivate( void )
 {
 	m_iFlags &= ~HUD_DRAW;
 	m_szMOTD.Clear();
@@ -107,7 +107,7 @@ void CHudMOTD :: Reset( void )
 
 void CHudMOTD::UserCmd_Close()
 {
-	Reset();
+	Deactivate();
 }
 
 void CHudMOTD::UserCmd_OpenURL()
@@ -115,7 +115,7 @@ void CHudMOTD::UserCmd_OpenURL()
 	if( gEngfuncs.Cmd_Argc() < 2 )
 		return;
 
-	CreateBrowser( gEngfuncs.Cmd_Argv( 1 ) );
+	Activate( gEngfuncs.Cmd_Argv( 1 ) );
 }
 
 void CHudMOTD::UserCmd_Refresh()
@@ -126,15 +126,13 @@ void CHudMOTD::UserCmd_Refresh()
 #endif
 }
 
-bool CHudMOTD::CreateBrowser( const char *url )
+int CHudMOTD::Activate( const char *url )
 {
-	Reset();
-
 #ifdef _CSWEB_ENABLE
 	GetBrowserSize( m_iBrowserW, m_iBrowserH );
 
 	if( !CSW_Create( m_iBrowserW, m_iBrowserH, url ) )
-		return false;
+		return 0;
 
 	m_iFlags |= HUD_DRAW;
 	m_bShow = true;
@@ -142,9 +140,9 @@ bool CHudMOTD::CreateBrowser( const char *url )
 	if( g_iMobileAPIVersion )
 		gMobileAPI.pfnTouchSetClientOnly( true );
 	CSW_SetVisible( true );
-	return true;
+	return 1;
 #else
-	return false;
+	return 0;
 #endif
 }
 
@@ -166,7 +164,7 @@ int CHudMOTD::KeyEvent( int down, int keynum )
 	if( keynum == K_ESCAPE )
 	{
 		if( down )
-			Reset();
+			Deactivate();
 		return 0;
 	}
 	// tilde and F* keys skip
@@ -182,7 +180,7 @@ int CHudMOTD::KeyEvent( int down, int keynum )
 
 // Touch (IN_ClientTouchEvent), x, y, dy are normalized to the screen.
 // Tap = click, drag = scroll. Every touch is swallowed while the window is open.
-bool CHudMOTD::TouchEvent(
+int CHudMOTD::TouchEvent(
     int type,
     int fingerID,
     float x,
@@ -191,10 +189,8 @@ bool CHudMOTD::TouchEvent(
     float dy )
 {
     if( !m_bShow )
-        return false;
-
+        return 0;
 #ifdef _CSWEB_ENABLE
-
     // Normalized coordinates -> real screen pixels
     const int tx = (int)( x * TrueWidth );
     const int ty = (int)( y * TrueHeight );
@@ -243,7 +239,7 @@ bool CHudMOTD::TouchEvent(
         if( m_bOnButton )
         {
             if( OverButton( tx, ty ) )
-                Reset();
+                Deactivate();
         }
         else if( !m_bDragged )
         {
@@ -255,8 +251,7 @@ bool CHudMOTD::TouchEvent(
     }
 
 #endif
-
-    return true;
+    return 1;
 }
 
 int CHudMOTD :: Draw( float flTime )
@@ -267,7 +262,7 @@ int CHudMOTD :: Draw( float flTime )
 
 	if( cl_motd_hide->value )
 	{
-		Reset();
+		Deactivate();
 		return 1;
 	}
 
@@ -276,7 +271,7 @@ int CHudMOTD :: Draw( float flTime )
 
 	if( !CSW_Active() )
 	{
-		Reset();
+		Deactivate();
 		return 1;
 	}
 
@@ -321,9 +316,8 @@ int CHudMOTD::MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf )
 
 	if ( m_iFlags & HUD_DRAW )
 	{
-		Reset(); // clear the current MOTD in prep for this one
+		Deactivate(); // clear the current MOTD in prep for this one
 	}
-
 
 	BufferReader reader( pszName, pbuf, iSize );
 

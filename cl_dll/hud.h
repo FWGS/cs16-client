@@ -339,7 +339,8 @@ public:
 	int Init( void );
 	int VidInit( void );
 	int Draw( float flTime );
-	void Reset( void );
+	int Activate( const char *url );
+	void Deactivate( void );
 
 	CHudMsgFunc( MOTD );
 	CHudUserCmd( OpenURL );
@@ -347,8 +348,7 @@ public:
 	CHudUserCmd( Close );
 
 	int KeyEvent( int down, int keynum );
-	bool TouchEvent( int type, int fingerID, float x, float y, float dx, float dy );
-	bool CreateBrowser( const char *url );
+	int TouchEvent( int type, int fingerID, float x, float y, float dx, float dy );
 
 	bool m_bShow;
 	cvar_t *cl_motd_hide;

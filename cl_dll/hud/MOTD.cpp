@@ -330,46 +330,7 @@ int CHudMOTD::MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf )
 	int is_finished = reader.ReadByte();
 	m_szMOTD.Append( reader.ReadString() );
 
-#ifdef _CSWEB_ENABLE
 	if( is_finished )
-	{
-		CUtlString head( m_szMOTD ), html, url;
-
-		head.TrimWhitespace();
-
-		if( head.BStartsWithCaseless( "http://" ) \
-			|| head.BStartsWithCaseless( "https://" ) )
-		{
-			url = head;
-		}
-		else
-		{
-			if( head.String()[0] == '<' )
-			{
-				html = m_szMOTD; // raw HTML
-			}
-			else
-			{
-				// plain text in an escaped <pre>
-				CUtlString text( m_szMOTD );
-
-				text.Replace( "&", "&amp;" ); // '&' first
-				text.Replace( "<", "&lt;" );
-				text.Replace( ">", "&gt;" );
-
-				html = "<!DOCTYPE html><meta charset=\"utf-8\">"
-					"<body style=\"margin:8px;background:#111;color:#ffb400;font:14px monospace\">"
-					"<pre style=\"white-space:pre-wrap;margin:0\">";
-				html += text;
-				html += "</pre></body>";
-			}
-
-			url = "data:text/html;charset=utf-8;base64,";
-			url.AppendBase64( (const uint8_t *)html.String(), html.Length() );
-		}
-
-		CreateBrowser( url.String() );
-	}
-#endif
+		Activate( m_szMOTD.String() );
 	return 1;
 }

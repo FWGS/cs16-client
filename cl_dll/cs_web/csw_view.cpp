@@ -2,6 +2,7 @@
 
 #include "csw_internal.h"
 #include "csw_interface.h"
+#include "csw_utils.h"
 
 #include "triangleapi.h"
 #include "render_api.h"
@@ -18,10 +19,10 @@ bool CSW_Create( int w, int h, const char *url )
 		csw::Log( csw::Error, "library is not ready" );
 		return false;
 	}
-
+	CUtlString m_szUrl = CUtlWeb::GetSafeURL( url );
 	if( g.view )
 	{
-		g.api.load_url( g.view, url );
+		g.api.load_url( g.view, m_szUrl.String() );
 		return true;
 	}
 
@@ -35,7 +36,7 @@ bool CSW_Create( int w, int h, const char *url )
 	cfg.abi_version = CS_WEB_ABI_VERSION;
 	cfg.width = (uint32_t)w;
 	cfg.height = (uint32_t)h;
-	cfg.url = url;
+	cfg.url = m_szUrl.String();
 	cfg.log = csw::Log;
 
 	g.view = g.api.create( &cfg );
@@ -201,6 +202,7 @@ void CSW_Reload()
 
 void CSW_LoadURL( const char *url )
 {
+	CUtlString m_szUrl = CUtlWeb::GetSafeURL( url );
 	if( g.view )
-		g.api.load_url( g.view, url );
+		g.api.load_url( g.view, m_szUrl.String() );
 }

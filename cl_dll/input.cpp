@@ -531,7 +531,7 @@ void IN_MLookUp (void)
 extern "C" int DLLEXPORT IN_ClientTouchEvent( int type, int fingerID, float x, float y, float dx, float dy )
 {
 	if ( gHUD.m_MOTD.m_bShow )
-		return gHUD.m_MOTD.TouchEvent( type, fingerID, x, y, dx, dy ) ? 1 : 0;
+		return gHUD.m_MOTD.TouchEvent( type, fingerID, x, y, dx, dy );
 	return 0;
 }
 

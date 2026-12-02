@@ -58,6 +58,8 @@
 
 // Globals used by game logic
 const Vector g_vecZero = Vector( 0, 0, 0 );
+const Vector &CBeam::GetStartPos( void ) { return g_vecZero; }
+const Vector &CBeam::GetEndPos( void ) { return g_vecZero; }
 enginefuncs_t g_engfuncs;
 globalvars_t  *gpGlobals;
 ItemInfo CBasePlayerItem::ItemInfoArray[MAX_WEAPONS];

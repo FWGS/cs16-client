@@ -96,6 +96,7 @@ void CHudMOTD :: Deactivate( void )
 	m_iBrowserW = m_iBrowserH = 0;
 	m_iBtnX = m_iBtnY = -10000; // until the first Draw
 	m_iFinger = -1;
+	m_iMouseX = m_iMouseY = -1;
 
 	if( g_iMobileAPIVersion )
 		gMobileAPI.pfnTouchSetClientOnly( false );
@@ -172,6 +173,21 @@ int CHudMOTD::KeyEvent( int down, int keynum )
 		return 1;
 
 #ifdef _CSWEB_ENABLE
+	// mouse click on OK, touch taps are handled in TouchEvent
+	if( keynum == K_MOUSE1 && m_iFinger == -1 )
+	{
+		int mx, my;
+
+		gEngfuncs.GetMousePosition( &mx, &my );
+
+		if( OverButton( mx, my ) )
+		{
+			if( !down )
+				Deactivate();
+			return 0;
+		}
+	}
+
 	return CSW_Key( down, keynum ) ? 0 : 1;
 #else
 	return 1;
@@ -298,7 +314,18 @@ int CHudMOTD :: Draw( float flTime )
 	DrawUtils::DrawRectangle( px, py, pw, ph );
 	DrawUtils::DrawRectangle( m_iBtnX, m_iBtnY, MOTD_BTN_W, MOTD_BTN_H );
 
-	const bool hot = g_iMobileAPIVersion ? ( m_iFinger != -1 && m_bOnButton ) : OverButton( mx, my );
+	gEngfuncs.GetMousePosition( &mx, &my );
+
+	// desktop: the cursor is free while the MOTD is open, pass it to the page
+	// only when it moves, so it doesn't fight with the touch input
+	if( m_iFinger == -1 && ( mx != m_iMouseX || my != m_iMouseY ))
+	{
+		m_iMouseX = mx;
+		m_iMouseY = my;
+		CSW_MouseMove( mx, my );
+	}
+
+	const bool hot = m_iFinger != -1 ? m_bOnButton : OverButton( mx, my );
 
 	DrawUtils::DrawHudString( m_iBtnX + ( MOTD_BTN_W - DrawUtils::HudStringLen( "OK" ) ) / 2,
 							  m_iBtnY + ( MOTD_BTN_H - MOTD_TEXT_H ) / 2, ScreenWidth, "OK",

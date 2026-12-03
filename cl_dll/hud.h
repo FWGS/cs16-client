@@ -360,6 +360,7 @@ private:
 	int  m_iBrowserW, m_iBrowserH;
 	int  m_iFinger;              // tracked touch, -1 = none
 	int  m_iTouchX, m_iTouchY;   // touch start, real pixels
+	int  m_iMouseX, m_iMouseY;   // last cursor position sent to the page, real pixels
 	bool m_bOnButton;            // the touch started on OK
 	bool m_bDragged;
 	CUtlString m_szMOTD;

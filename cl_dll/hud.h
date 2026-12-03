@@ -537,6 +537,7 @@ public:
 	int VidInit( void );
 	void Reset( void );
 	int Draw( float flTime );
+	void Think( void );
 
 	CHudMsgFunc(ShowMenu);
 	CHudMsgFunc(BuyClose);
@@ -558,6 +559,7 @@ public:
 	int m_bitsValidSlots;
 	float m_flShutoffTime;
 	int m_fWaitingForMore;
+	int m_iPendingMenu; // VGUI menu that came while the MOTD was open, 0 = none
 
 };
 

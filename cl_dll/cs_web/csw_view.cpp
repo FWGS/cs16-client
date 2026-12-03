@@ -48,7 +48,8 @@ bool CSW_Create( int w, int h, const char *url )
 
 void CSW_Shutdown()
 {
-	g.api.shutdown();
+	if ( g.apiReady )
+		g.api.shutdown();
 
     if ( g.tex )
         gRenderAPI.GL_FreeTexture( g.tex );

@@ -38,7 +38,6 @@ version.
 #include <string.h>
 #include "vgui_parser.h"
 #include "draw_util.h"
-#include "pm_shared.h"
 
 // Taken from MAX_MONEY_THRESHOLD in ReGameDLL's regamedll/dlls/gamerules.h
 constexpr int MAX_HUD_MONEY = 999999;
@@ -70,7 +69,7 @@ int CHudMoney::Draw(float flTime)
 	if (!(gHUD.m_iWeaponBits & (1<<(WEAPON_SUIT))))
 		return 1;
 
-	if( g_iUser1 == OBS_IN_EYE )
+	if( g_iUser1 )
 		return 1;
 
 	int r, g, b, alphaBalance;

@@ -79,11 +79,6 @@ int CHudMOTD :: Init( void )
 	cl_motd_hide = CVAR_CREATE( "cl_motd_hide", "0", FCVAR_ARCHIVE ); // hide motd
 	Deactivate();
 
-#ifdef _CSWEB_ENABLE
-	// create webview at here to avoid
-	// window jumping in fullscreen game mode
-	CSW_Create( 0, 0, "about:blank" );
-#endif
 	return 1;
 }
 

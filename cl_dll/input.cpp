@@ -370,6 +370,8 @@ int DLLEXPORT HUD_Key_Event( int down, int keynum, const char *pszCurrentBinding
 	if( g_pMenu )
 		g_pMenu->Key( keynum, down );
 
+	if( gHUD.m_MOTD.m_bShow )
+		return gHUD.m_MOTD.KeyEvent( down, keynum );
 	return 1;
 }
 
@@ -526,6 +528,13 @@ void IN_MLookUp (void)
 #endif
 }
 
+extern "C" int DLLEXPORT IN_ClientTouchEvent( int type, int fingerID, float x, float y, float dx, float dy )
+{
+	if ( gHUD.m_MOTD.m_bShow )
+		return gHUD.m_MOTD.TouchEvent( type, fingerID, x, y, dx, dy );
+	return 0;
+}
+
 /*
 ===============
 CL_KeyState
@@ -678,12 +687,7 @@ void DLLEXPORT CL_CreateMove ( float frametime, struct usercmd_s *cmd, int activ
 
 		if ( !(in_klook.state & 1 ) )
 		{	
-			if(gHUD.m_MOTD.m_bShow)
-			{
-				gHUD.m_MOTD.scroll -= CL_KeyState (&in_forward);
-				gHUD.m_MOTD.scroll += CL_KeyState (&in_back);
-			}
-			else
+			if( !gHUD.m_MOTD.m_bShow )
 			{
 				cmd->forwardmove += cl_forwardspeed->value * CL_KeyState (&in_forward);
 				cmd->forwardmove -= cl_backspeed->value * CL_KeyState (&in_back);
@@ -778,9 +782,7 @@ int CL_ButtonBits( int bResetState )
 
 	if ( in_attack.state & 3 )
 	{
-		if(gHUD.m_MOTD.m_bShow)
-			gHUD.m_MOTD.Reset();
-		else
+		if( !gHUD.m_MOTD.m_bShow )
 			bits |= IN_ATTACK;
 	}
 	
@@ -794,12 +796,12 @@ int CL_ButtonBits( int bResetState )
 		bits |= IN_JUMP;
 	}
 
-	if ( in_forward.state & 3 )
+	if ( ( in_forward.state & 3 ) && !gHUD.m_MOTD.m_bShow )
 	{
 		bits |= IN_FORWARD;
 	}
 	
-	if (in_back.state & 3)
+	if ( ( in_back.state & 3 ) && !gHUD.m_MOTD.m_bShow )
 	{
 		bits |= IN_BACK;
 	}

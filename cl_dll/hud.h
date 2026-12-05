@@ -339,22 +339,31 @@ public:
 	int Init( void );
 	int VidInit( void );
 	int Draw( float flTime );
-	void Reset( void );
+	int Activate( const char *url );
+	void Deactivate( void );
 
-	CHudMsgFunc(MOTD);
-	void Scroll( int dir );
-	void Scroll( float amount );
-	float scroll;
+	CHudMsgFunc( MOTD );
+	CHudUserCmd( OpenURL );
+	CHudUserCmd( Refresh );
+	CHudUserCmd( Close );
+
+	int KeyEvent( int down, int keynum );
+	int TouchEvent( int type, int fingerID, float x, float y, float dx, float dy );
+
 	bool m_bShow;
-	cvar_t *cl_hide_motd;
+	cvar_t *cl_motd_hide;
 
-protected:
-	static int MOTD_DISPLAY_TIME;
+private:
+	bool OverButton( int x, int y ) const;
+
+	int  m_iBtnX, m_iBtnY;       // OK button
+	int  m_iBrowserW, m_iBrowserH;
+	int  m_iFinger;              // tracked touch, -1 = none
+	int  m_iTouchX, m_iTouchY;   // touch start, real pixels
+	int  m_iMouseX, m_iMouseY;   // last cursor position sent to the page, real pixels
+	bool m_bOnButton;            // the touch started on OK
+	bool m_bDragged;
 	CUtlString m_szMOTD;
-	
-	int m_iLines;
-	int m_iMaxLength;
-	bool ignoreThisMotd;
 };
 
 
@@ -528,6 +537,7 @@ public:
 	int VidInit( void );
 	void Reset( void );
 	int Draw( float flTime );
+	void Think( void );
 
 	CHudMsgFunc(ShowMenu);
 	CHudMsgFunc(BuyClose);
@@ -549,6 +559,7 @@ public:
 	int m_bitsValidSlots;
 	float m_flShutoffTime;
 	int m_fWaitingForMore;
+	int m_iPendingMenu; // VGUI menu that came while the MOTD was open, 0 = none
 
 };
 

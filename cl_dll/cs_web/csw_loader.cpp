@@ -91,12 +91,12 @@ static std::string ModuleDir()
 	return slash != std::string::npos ? path.substr( 0, slash ) : std::string( "." );
 }
 
-void CSW_Init()
+bool CSW_Init()
 {
 	using csw::g;
 
 	if( g.lib ) // loaded already, or a previous attempt failed
-		return;
+		return 0;
 
 	CVAR_CREATE( "csweb_version", CSWEB_VERSION, 0 );
 	g.cvDebug = CVAR_CREATE( "csweb_debug", "0", FCVAR_ARCHIVE );
@@ -117,7 +117,7 @@ void CSW_Init()
 	if( !g.lib )
 	{
 		csw::Log( csw::Error, "LoadLibrary(%s) failed, error %lu", path.c_str(), GetLastError() );
-		return;
+		return 0;
 	}
 #else
 #if defined( __ANDROID__ )
@@ -127,7 +127,7 @@ void CSW_Init()
 	if( !dlopen( cxxPath.c_str(), RTLD_NOW | RTLD_GLOBAL ) )
 	{
 		csw::Log( csw::Error, "dlopen(%s) failed: %s", cxxPath.c_str(), dlerror() );
-		return;
+		return 0;
 	}
 #endif
 	g.lib = dlopen( path.c_str(), RTLD_NOW | RTLD_LOCAL );
@@ -135,7 +135,7 @@ void CSW_Init()
 	if( !g.lib )
 	{
 		csw::Log( csw::Error, "dlopen(%s) failed: %s", path.c_str(), dlerror() );
-		return;
+		return 0;
 	}
 #endif
 
@@ -146,7 +146,7 @@ void CSW_Init()
 		if( !g.api.field ) \
 		{ \
 			csw::Log( csw::Error, "missing symbol %s", sym ); \
-			return; \
+			return 0; \
 		} \
 	} while( 0 )
 
@@ -171,7 +171,7 @@ void CSW_Init()
 	if( g.api.abi_version() != CS_WEB_ABI_VERSION )
 	{
 		csw::Log( csw::Error, "ABI mismatch: library: %u, client: %u", g.api.abi_version(), (unsigned)CS_WEB_ABI_VERSION );
-		return;
+		return 0;
 	}
 
 	g.apiReady = true;
@@ -188,4 +188,5 @@ void CSW_Init()
 
 	csw::Log( csw::Info, "^2library loaded^7 ABI ver. %u", (unsigned)CS_WEB_ABI_VERSION );
 	csw::SyncDebug();
+	return 1;
 }

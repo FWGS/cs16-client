@@ -283,7 +283,8 @@ void DLLEXPORT HUD_Init( void )
 	InitInput();
 	gHUD.Init();
 #ifdef _CSWEB_ENABLE
-	CSW_Init();
+	if( CSW_Init() )
+		CSW_Create( 0, 0, "about:blank" );
 #endif
 	
 	// Initialize menu if it's loaded

@@ -2,7 +2,7 @@
 
 #define CSWEB_VERSION "0.0.1"
 
-void CSW_Init();
+bool CSW_Init();
 bool CSW_Create( int w, int h, const char *url );
 void CSW_Shutdown();
 void CSW_Destroy();

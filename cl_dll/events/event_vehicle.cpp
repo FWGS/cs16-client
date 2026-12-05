@@ -29,6 +29,8 @@
 
 #include <string.h>
 
+#define SND_CHANGE_PITCH	(1<<7)	// duplicated in protocol.h
+
 static const char *SOUNDS_NAME[] =
 {
 	"plats/vehicle1.wav",
@@ -61,16 +63,16 @@ void EV_Vehicle(event_args_s *args)
 	int pitch		= (int)( 10.0 * (float)( ( us_params >> 6 ) & 0x003f ) );
 
 
-	if( noise < 0 || noise > 5 )
+	if( noise < 1 || noise > 6 )
 		return;
 
 	if ( stop )
 	{
-		gEngfuncs.pEventAPI->EV_StopSound( idx, CHAN_STATIC, SOUNDS_NAME[noise] );
+		gEngfuncs.pEventAPI->EV_StopSound( idx, CHAN_STATIC, SOUNDS_NAME[noise - 1] );
 	}
 	else
 	{
-		gEngfuncs.pEventAPI->EV_PlaySound( idx, origin, CHAN_STATIC, SOUNDS_NAME[noise], m_flVolume, ATTN_NORM, 0, pitch );
+		gEngfuncs.pEventAPI->EV_PlaySound( idx, origin, CHAN_STATIC, SOUNDS_NAME[noise - 1], m_flVolume, ATTN_NORM, SND_CHANGE_PITCH, pitch );
 	}
 }
 
@@ -85,15 +87,15 @@ void EV_TrainPitchAdjust( event_args_t *args )
 	int noise		= (int)(((us_params) >> 12 ) & 0x0007);
 	int pitch		= (int)( 10.0 * (float)( ( us_params >> 6 ) & 0x003f ) );
 
-	if( noise < 0 || noise > 5 )
+	if( noise < 1 || noise > 6 )
 		return;
 
 	if ( stop )
 	{
-		gEngfuncs.pEventAPI->EV_StopSound( idx, CHAN_STATIC, SOUNDS_NAME_TRAIN[noise] );
+		gEngfuncs.pEventAPI->EV_StopSound( idx, CHAN_STATIC, SOUNDS_NAME_TRAIN[noise - 1] );
 	}
 	else
 	{
-		gEngfuncs.pEventAPI->EV_PlaySound( idx, origin, CHAN_STATIC, SOUNDS_NAME_TRAIN[noise], m_flVolume, ATTN_NORM, 0, pitch );
+		gEngfuncs.pEventAPI->EV_PlaySound( idx, origin, CHAN_STATIC, SOUNDS_NAME_TRAIN[noise - 1], m_flVolume, ATTN_NORM, SND_CHANGE_PITCH, pitch );
 	}
 }

@@ -69,6 +69,7 @@ void Game_HookEvents( void )
 	HOOK_EVENT( sg550, FireSG550 );
 	HOOK_EVENT( sg552, FireSG552 );
 	HOOK_EVENT( tmp, FireTMP );
+	HOOK_EVENT( train, TrainPitchAdjust );
 	HOOK_EVENT( ump45, FireUMP45 );
 	HOOK_EVENT( usp, FireUSP );
 	HOOK_EVENT( vehicle, Vehicle );

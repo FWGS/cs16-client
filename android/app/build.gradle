@@ -72,18 +72,6 @@ android {
 			proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.txt"
 		}
 
-		create("servo") {
-			initWith(getByName("release"))
-			applicationIdSuffix = ".test"
-			signingConfig = signingConfigs.continuous
-
-			externalNativeBuild {
-                cmake {
-                    arguments "-DBUILD_CSWEB=ON"
-                }
-			}
-		}
-
 		create("continuous") {
 			initWith(getByName("release"))
 			applicationIdSuffix = ".test"

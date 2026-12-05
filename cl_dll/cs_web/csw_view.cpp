@@ -26,7 +26,7 @@ bool CSW_Create( int w, int h, const char *url )
 		return true;
 	}
 
-	if( w <= 0 || h <= 0 )
+	if( w < 0 || h < 0 )
 	{
 		csw::Log( csw::Warn, "invalid view size: %dx%d", w, h );
 		return false;

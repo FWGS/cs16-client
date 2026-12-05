@@ -20,6 +20,8 @@ struct Api
 	void       ( *resize )( ServoView *, uint32_t, uint32_t );
     void       ( *reload )( ServoView * );
 	void       ( *load_url )( ServoView *, const char * );
+	void       ( *go_back )( ServoView * );
+	void       ( *go_forward )( ServoView * );
 	int        ( *acquire )( ServoView *, ServoViewFrame * );
 	void       ( *mouse_move )( ServoView *, float, float );
 	void       ( *mouse_button )( ServoView *, int, int, float, float );

@@ -10,6 +10,8 @@ void CSW_SetVisible( bool visible );
 bool CSW_Active();
 void CSW_Reload();
 void CSW_LoadURL( const char *url );
+void CSW_GoBack();
+void CSW_GoForward();
 void CSW_Frame();
 void CSW_Draw( float w, float h, float posX, float posY );
 void CSW_Resize( int w, int h );

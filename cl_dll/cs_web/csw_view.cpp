@@ -207,3 +207,15 @@ void CSW_LoadURL( const char *url )
 	if( g.view )
 		g.api.load_url( g.view, m_szUrl.String() );
 }
+
+void CSW_GoBack()
+{
+	if( g.view )
+		g.api.go_back( g.view );
+}
+
+void CSW_GoForward()
+{
+	if( g.view )
+		g.api.go_forward( g.view );
+}

@@ -159,6 +159,8 @@ bool CSW_Init()
 	BIND( resize, "cs_web_resize" );
     BIND( reload, "cs_web_reload" );
 	BIND( load_url, "cs_web_load_url" );
+	BIND( go_back, "cs_web_go_back" );
+	BIND( go_forward, "cs_web_go_forward" );
 	BIND( acquire, "cs_web_acquire" );
 	BIND( mouse_move, "cs_web_mouse_move" );
 	BIND( mouse_button, "cs_web_mouse_button" );

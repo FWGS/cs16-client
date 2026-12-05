@@ -98,10 +98,10 @@ void CSW_Init()
 	if( g.lib ) // loaded already, or a previous attempt failed
 		return;
 
-	CVAR_CREATE( "csweb_version", CSWEB_VERSION, 0 );
-	g.cvDebug = CVAR_CREATE( "csweb_debug", "0", FCVAR_ARCHIVE );
-	g.cvScrollScale = CVAR_CREATE( "csweb_scroll_scale", "1", FCVAR_ARCHIVE );
-    g.cvHiDPIScale = CVAR_CREATE( "csweb_hidpi_scale", "1", FCVAR_ARCHIVE );
+	CVAR_CREATE( "csweb_version", CSWEB_VERSION, 0 | FCVAR_PRIVILEGED );
+	g.cvDebug = CVAR_CREATE( "csweb_debug", "0", FCVAR_ARCHIVE | FCVAR_PRIVILEGED );
+	g.cvScrollScale = CVAR_CREATE( "csweb_scroll_scale", "1", FCVAR_ARCHIVE | FCVAR_PRIVILEGED );
+    g.cvHiDPIScale = CVAR_CREATE( "csweb_hidpi_scale", "1", FCVAR_ARCHIVE | FCVAR_PRIVILEGED );
     g.developer = CVAR_GET_FLOAT( "developer" );
 
 

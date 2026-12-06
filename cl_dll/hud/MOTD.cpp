@@ -125,19 +125,6 @@ void CHudMOTD :: Deactivate( void )
 #endif
 }
 
-void CHudMOTD::UserCmd_Close()
-{
-	Deactivate();
-}
-
-void CHudMOTD::UserCmd_OpenURL()
-{
-	if( gEngfuncs.Cmd_Argc() < 2 )
-		return;
-
-	Activate( gEngfuncs.Cmd_Argv( 1 ) );
-}
-
 int CHudMOTD::Activate( const char *url )
 {
 #ifdef _CSWEB_ENABLE
@@ -418,4 +405,17 @@ int CHudMOTD::MsgFunc_MOTD( const char *pszName, int iSize, void *pbuf )
 	if( is_finished )
 		Activate( m_szMOTD.String() );
 	return 1;
+}
+
+void CHudMOTD::UserCmd_Close()
+{
+	Deactivate();
+}
+
+void CHudMOTD::UserCmd_OpenURL()
+{
+	if( gEngfuncs.Cmd_Argc() < 2 )
+		return;
+
+	Activate( gEngfuncs.Cmd_Argv( 1 ) );
 }

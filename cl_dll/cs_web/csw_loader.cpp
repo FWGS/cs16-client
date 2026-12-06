@@ -178,16 +178,6 @@ bool CSW_Init()
 
 	g.apiReady = true;
 
-#if defined( __ANDROID__ ) && defined( __aarch64__ )
-	// SpiderMonkey cannot hold tagged heap pointers, so tagging must be off. Also needs
-	// android:allowNativeHeapPointerTagging="false" in the engine's AndroidManifest.xml.
-	typedef int ( *mallopt_fn )( int, int );
-	mallopt_fn mallopt = (mallopt_fn)dlsym( RTLD_DEFAULT, "mallopt" );
-
-	if( mallopt )
-		csw::Log( csw::Warn, "heap tagging off: %d", mallopt( M_BIONIC_SET_HEAP_TAGGING_LEVEL, M_HEAP_TAGGING_LEVEL_NONE ) );
-#endif
-
 	csw::Log( csw::Info, "^2library loaded^7 ABI ver. %u", (unsigned)CS_WEB_ABI_VERSION );
 	csw::SyncDebug();
 	return 1;

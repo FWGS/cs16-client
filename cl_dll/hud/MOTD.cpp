@@ -74,7 +74,6 @@ int CHudMOTD :: Init( void )
 	HOOK_MESSAGE( gHUD.m_MOTD, MOTD );
 	HOOK_COMMAND( gHUD.m_MOTD, "cl_motd_openurl", OpenURL );
 	HOOK_COMMAND( gHUD.m_MOTD, "cl_motd_close", Close );
-	HOOK_COMMAND( gHUD.m_MOTD, "cl_motd_refresh", Refresh );
 
 	cl_motd_hide = CVAR_CREATE( "cl_motd_hide", "0", FCVAR_ARCHIVE ); // hide motd
 	Deactivate();
@@ -117,14 +116,6 @@ void CHudMOTD::UserCmd_OpenURL()
 		return;
 
 	Activate( gEngfuncs.Cmd_Argv( 1 ) );
-}
-
-void CHudMOTD::UserCmd_Refresh()
-{
-#ifdef _CSWEB_ENABLE
-	if( m_bShow )
-		CSW_Reload();
-#endif
 }
 
 int CHudMOTD::Activate( const char *url )

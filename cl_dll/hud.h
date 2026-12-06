@@ -344,7 +344,6 @@ public:
 
 	CHudMsgFunc( MOTD );
 	CHudUserCmd( OpenURL );
-	CHudUserCmd( Refresh );
 	CHudUserCmd( Close );
 
 	int KeyEvent( int down, int keynum );

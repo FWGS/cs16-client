@@ -353,16 +353,22 @@ public:
 	cvar_t *cl_motd_hide;
 
 private:
-	bool OverButton( int x, int y ) const;
+    enum { BTN_OK = 0, BTN_BACK, BTN_FORWARD, BTN_REFRESH, BTN_COUNT };
 
-	int  m_iBtnX, m_iBtnY;       // OK button
-	int  m_iBrowserW, m_iBrowserH;
-	int  m_iFinger;              // tracked touch, -1 = none
-	int  m_iTouchX, m_iTouchY;   // touch start, real pixels
-	int  m_iMouseX, m_iMouseY;   // last cursor position sent to the page, real pixels
-	bool m_bOnButton;            // the touch started on OK
-	bool m_bDragged;
-	CUtlString m_szMOTD;
+    int  ButtonAt( int x, int y ) const;   // real px -> button index or -1
+    void ButtonAction( int btn );
+
+    int  m_iBtnX[BTN_COUNT];     // left edge of each button
+    int  m_iBtnY;
+    int  m_iBtnW;
+    int  m_iPressBtn;            // button held by a finger or the mouse, -1 = none
+    int  m_iBrowserW, m_iBrowserH;
+    int  m_iFinger;              // tracked touch, -1 = none
+    int  m_iTouchX, m_iTouchY;   // touch start, real pixels
+    int  m_iMouseX, m_iMouseY;   // last cursor position sent to the page, real pixels
+    bool m_bMouse;               // the tracked "finger" is the mouse
+    bool m_bDragged;
+    CUtlString m_szMOTD;
 };
 
 

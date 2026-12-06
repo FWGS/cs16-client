@@ -31,6 +31,7 @@
 #define MOTD_BTN_W        144
 #define MOTD_BTN_H        32
 #define MOTD_BTN_GAP      24
+#define MOTD_BTN_GAP_X    8     // gap between buttons in a row
 #define MOTD_MARGIN       30
 #define MOTD_TEXT_H       13
 #define MOTD_TAP_SLOP     12    // real px, a touch that moves farther is a drag
@@ -38,6 +39,22 @@
 
 // touchEventType of the engine
 enum { MOTD_TOUCH_DOWN = 0, MOTD_TOUCH_UP = 1, MOTD_TOUCH_MOTION = 2 };
+
+static const char *const g_szMotdBtnLabels[] = { "OK", "Back", "Forward", "Refresh" };
+
+// On desktop the engine emulates touch with the mouse (Touch_KeyEvent):
+// left button = finger 0, other buttons = finger 1, motion only while a button is held.
+// On mobile finger 0 is a real finger, so this is a build-time choice.
+#if defined( __ANDROID__ )
+#define MOTD_MOUSE_INPUT 0
+#else
+#define MOTD_MOUSE_INPUT 1
+#endif
+
+static bool IsMouseFinger( int fingerID )
+{
+	return MOTD_MOUSE_INPUT != 0;
+}
 
 static void GetBrowserSize( int &w, int &h )
 {
@@ -93,9 +110,12 @@ void CHudMOTD :: Deactivate( void )
 	m_szMOTD.Clear();
 	m_bShow = false;
 	m_iBrowserW = m_iBrowserH = 0;
-	m_iBtnX = m_iBtnY = -10000; // until the first Draw
-	m_iFinger = -1;
-	m_iMouseX = m_iMouseY = -1;
+	for( int i = 0; i < BTN_COUNT; i++ )
+		m_iBtnX[i] = -10000; // until the first Draw
+	m_iBtnY = -10000;
+	m_iBtnW = 0;
+	m_iPressBtn = -1;
+	m_bMouse = false;
 
 	if( g_iMobileAPIVersion )
 		gMobileAPI.pfnTouchSetClientOnly( false );
@@ -139,13 +159,44 @@ int CHudMOTD::Activate( const char *url )
 }
 
 // x, y: real pixels (mouse or touch)
-bool CHudMOTD::OverButton( int x, int y ) const
+int CHudMOTD::ButtonAt( int x, int y ) const
 {
 	x = x * ScreenWidth / TrueWidth;
 	y = y * ScreenHeight / TrueHeight;
 
-	return x >= m_iBtnX && x < m_iBtnX + MOTD_BTN_W &&
-	       y >= m_iBtnY && y < m_iBtnY + MOTD_BTN_H;
+	if( y < m_iBtnY || y >= m_iBtnY + MOTD_BTN_H )
+		return -1;
+
+	for( int i = 0; i < BTN_COUNT; i++ )
+	{
+		if( x >= m_iBtnX[i] && x < m_iBtnX[i] + m_iBtnW )
+			return i;
+	}
+
+	return -1;
+}
+
+void CHudMOTD::ButtonAction( int btn )
+{
+	switch( btn )
+	{
+	case BTN_OK:
+		Deactivate();
+		break;
+#ifdef _CSWEB_ENABLE
+	case BTN_BACK:
+		CSW_GoBack();
+		break;
+	case BTN_FORWARD:
+		CSW_GoForward();
+		break;
+	case BTN_REFRESH:
+		CSW_Reload();
+		break;
+#endif
+	default:
+		break;
+	}
 }
 
 int CHudMOTD::KeyEvent( int down, int keynum )
@@ -192,54 +243,77 @@ int CHudMOTD::TouchEvent(
     case MOTD_TOUCH_DOWN:
         if( m_iFinger != -1 )
             break;
+		
+		// mouse: only the left button (finger 0)
+		if( IsMouseFinger( fingerID ) && fingerID != 0 )
+			break;
 
         m_iFinger = fingerID;
+		m_bMouse = IsMouseFinger( fingerID );
         m_iTouchX = tx;
         m_iTouchY = ty;
         m_bDragged = false;
-        m_bOnButton = OverButton( tx, ty );
+        m_iPressBtn = ButtonAt( tx, ty );
+
+		// mouse: press right away, so dragging selects
+		if( m_bMouse && m_iPressBtn == -1 )
+		{
+			CSW_MouseMove( tx, ty );
+			CSW_MouseButton( 0, true );
+		}
         break;
 
     case MOTD_TOUCH_MOTION:
-        if( fingerID != m_iFinger || m_bOnButton )
+        if( fingerID != m_iFinger || m_iPressBtn != -1 )
             break;
 
+		if( m_bMouse )
+		{
+			CSW_MouseMove( tx, ty );
+			break;
+		}
         {
             const int ox = tx - m_iTouchX;
             const int oy = ty - m_iTouchY;
 
-            if( ox * ox + oy * oy >
-                MOTD_TAP_SLOP * MOTD_TAP_SLOP )
+            if( ox * ox + oy * oy > MOTD_TAP_SLOP * MOTD_TAP_SLOP )
                 m_bDragged = true;
         }
 
         if( m_bDragged )
         {
             CSW_MouseMove( tx, ty );
-            CSW_Scroll(
-                dy * TrueHeight / MOTD_DRAG_PX_LINE
-            );
+            CSW_Scroll( dy * TrueHeight / MOTD_DRAG_PX_LINE );
         }
         break;
 
     case MOTD_TOUCH_UP:
-        if( fingerID != m_iFinger )
-            break;
+		if( fingerID != m_iFinger )
+			break;
 
-        m_iFinger = -1;
+		m_iFinger = -1;
 
-        if( m_bOnButton )
-        {
-            if( OverButton( tx, ty ) )
-                Deactivate();
-        }
-        else if( !m_bDragged )
-        {
-            CSW_MouseMove( m_iTouchX, m_iTouchY );
-            CSW_MouseButton( 0, true );
-            CSW_MouseButton( 0, false );
-        }
-        break;
+		if( m_iPressBtn != -1 )
+		{
+			const int btn = m_iPressBtn;
+
+			m_iPressBtn = -1;
+			if( ButtonAt( tx, ty ) == btn )
+				ButtonAction( btn );
+		}
+		else if( m_bMouse )
+		{
+			CSW_MouseMove( tx, ty );
+			CSW_MouseButton( 0, false );
+		}
+		else if( !m_bDragged )
+		{
+			CSW_MouseMove( m_iTouchX, m_iTouchY );
+			CSW_MouseButton( 0, true );
+			CSW_MouseButton( 0, false );
+		}
+		m_bMouse = false;
+		break;
     }
 
 #endif
@@ -284,11 +358,18 @@ int CHudMOTD :: Draw( float flTime )
 	const float sx = (float)TrueWidth / ScreenWidth;
 	const float sy = (float)TrueHeight / ScreenHeight;
 
-	m_iBtnX = px + MOTD_PAD;
+	m_iBtnW = max( 1, min( MOTD_BTN_W, ( bw - MOTD_BTN_GAP_X * 3 ) / 4 ) );
 	m_iBtnY = py + ph - MOTD_PAD - MOTD_BTN_H;
 
+	const int left = px + MOTD_PAD;
+	const int midW = m_iBtnW * 2 + MOTD_BTN_GAP_X;
+
+	m_iBtnX[BTN_OK]      = left;
+	m_iBtnX[BTN_BACK]    = left + ( bw - midW ) / 2;
+	m_iBtnX[BTN_FORWARD] = m_iBtnX[BTN_BACK] + m_iBtnW + MOTD_BTN_GAP_X;
+	m_iBtnX[BTN_REFRESH] = left + bw - m_iBtnW;
+
 	DrawUtils::DrawRectangle( px, py, pw, ph );
-	DrawUtils::DrawRectangle( m_iBtnX, m_iBtnY, MOTD_BTN_W, MOTD_BTN_H );
 
 	gEngfuncs.GetMousePosition( &mx, &my );
 
@@ -301,11 +382,18 @@ int CHudMOTD :: Draw( float flTime )
 		CSW_MouseMove( mx, my );
 	}
 
-	const bool hot = m_iFinger != -1 ? m_bOnButton : OverButton( mx, my );
+	const int hotBtn = m_iPressBtn != -1 ? m_iPressBtn : ButtonAt( mx, my );
 
-	DrawUtils::DrawHudString( m_iBtnX + ( MOTD_BTN_W - DrawUtils::HudStringLen( "OK" ) ) / 2,
-							  m_iBtnY + ( MOTD_BTN_H - MOTD_TEXT_H ) / 2, ScreenWidth, "OK",
-							  255, hot ? 255 : 180, hot ? 255 : 0 );
+	for( int i = 0; i < BTN_COUNT; i++ )
+	{
+		const bool hot = ( i == hotBtn );
+		const char *label = g_szMotdBtnLabels[i];
+
+		DrawUtils::DrawRectangle( m_iBtnX[i], m_iBtnY, m_iBtnW, MOTD_BTN_H );
+		DrawUtils::DrawHudString( m_iBtnX[i] + ( m_iBtnW - DrawUtils::HudStringLen( label ) ) / 2,
+								  m_iBtnY + ( MOTD_BTN_H - MOTD_TEXT_H ) / 2, ScreenWidth, label,
+								  255, hot ? 255 : 180, hot ? 255 : 0 );
+	}
 
 	CSW_Draw( bw * sx, bh * sy, ( px + MOTD_PAD ) * sx, ( py + MOTD_PAD ) * sy );
 #endif

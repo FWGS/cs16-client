@@ -173,21 +173,6 @@ int CHudMOTD::KeyEvent( int down, int keynum )
 		return 1;
 
 #ifdef _CSWEB_ENABLE
-	// mouse click on OK, touch taps are handled in TouchEvent
-	if( keynum == K_MOUSE1 && m_iFinger == -1 )
-	{
-		int mx, my;
-
-		gEngfuncs.GetMousePosition( &mx, &my );
-
-		if( OverButton( mx, my ) )
-		{
-			if( !down )
-				Deactivate();
-			return 0;
-		}
-	}
-
 	return CSW_Key( down, keynum ) ? 0 : 1;
 #else
 	return 1;

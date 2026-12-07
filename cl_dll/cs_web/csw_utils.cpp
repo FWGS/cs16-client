@@ -86,6 +86,31 @@ CUtlString CUtlWeb::GetBlockedURLPage()
     return CreateHTMLDataURL( html );
 }
 
+CUtlString CUtlWeb::GetSteamProfileURL( const CUtlString &url )
+{
+    static const char *s_pPrefix = "steam://";
+
+    if( !url.BStartsWithCaseless( s_pPrefix ) )
+        return "";
+
+    const char *pszID = url.String() + strlen( s_pPrefix );
+
+    // steamid64 must contains equal 17 digitals
+    if( strlen( pszID ) != 17 )
+        return "";
+
+    for( int i = 0; i < 17; i++ )
+    {
+        if( pszID[i] < '0' || pszID[i] > '9' )
+            return "";
+    }
+    
+    CUtlString result( "https://steamcommunity.com/profiles/" );
+    result.Append( pszID );
+    
+    return result;
+}
+
 CUtlString CUtlWeb::GetSafeURL( const char *url )
 {
     if( !url )
@@ -93,6 +118,10 @@ CUtlString CUtlWeb::GetSafeURL( const char *url )
 
     CUtlString head( url );
     head.TrimWhitespace();
+    
+    CUtlString steamURL = GetSteamProfileURL( head );
+    if( !steamURL.IsEmpty() )
+        return steamURL;
 
     if( IsAllowedURLScheme( head ) )
         return head;

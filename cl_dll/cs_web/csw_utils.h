@@ -10,5 +10,6 @@ public:
 
     static CUtlString CreateHTMLDataURL( const CUtlString &html );
     static CUtlString GetBlockedURLPage();
+    static CUtlString GetSteamProfileURL( const CUtlString &url );
     static CUtlString GetSafeURL( const char *url );
 };

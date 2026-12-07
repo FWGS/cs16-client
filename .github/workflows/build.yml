@@ -162,7 +162,7 @@ jobs:
           path: build/*.zip
   linux:
     name: Linux
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04 # Keep compatibility with older GLIBC versions
     strategy:
       matrix:
         arch: [ 'i386', 'amd64' ]

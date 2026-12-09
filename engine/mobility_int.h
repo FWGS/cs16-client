@@ -65,7 +65,7 @@ typedef struct mobile_engfuncs_s
 	void (*pfnTouchSetClientOnly)( unsigned char state );
 
 	// Clean defaults list
-	void (*pfnTouchResetDefaultButtons)();
+	void (*pfnTouchResetDefaultButtons)( void );
 
 	// Draw scaled font for client
 	int (*pfnDrawScaledCharacter)( int x, int y, int number, int r, int g, int b, float scale );
@@ -76,6 +76,12 @@ typedef struct mobile_engfuncs_s
 	// Pass NULL to arguments to receive an array of available objects or NULL if nothing
 	void *(*pfnGetNativeObject)( const char *obj );
 
+	// Set custom client ID
+	void (*pfnSetCustomClientID)( const char *id );
+
+	// COM_ParseFile but with buffer size limit
+	// len reports written size or -1 on overflow
+	char *(*pfnParseFile)( char *data, char *buf, const int size, unsigned int flags, int *len );
 	// To be continued...
 } mobile_engfuncs_t;
 

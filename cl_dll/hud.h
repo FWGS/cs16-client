@@ -368,6 +368,7 @@ private:
     int  m_iMouseX, m_iMouseY;   // last cursor position sent to the page, real pixels
     bool m_bMouse;               // the tracked "finger" is the mouse
     bool m_bDragged;
+	char m_szTitle[64];          // m_szServerName
     CUtlString m_szMOTD;
 };
 

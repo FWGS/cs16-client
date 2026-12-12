@@ -36,6 +36,7 @@
 #define MOTD_TEXT_H       13
 #define MOTD_TAP_SLOP     12    // real px, a touch that moves farther is a drag
 #define MOTD_DRAG_PX_LINE 20.0f // real px of a drag per scrolled line
+#define MOTD_TITLE_H      24    // server name line + spacing under it
 
 // touchEventType of the engine
 enum { MOTD_TOUCH_DOWN = 0, MOTD_TOUCH_UP = 1, MOTD_TOUCH_MOTION = 2 };
@@ -81,7 +82,7 @@ static void GetBrowserSize( int &w, int &h )
 	}
 
 	w = max( 1, min( size[0], ScreenWidth  - MOTD_MARGIN * 2 - MOTD_PAD * 2 ) );
-	h = max( 1, min( size[1], ScreenHeight - MOTD_MARGIN * 2 - MOTD_PAD * 2 - MOTD_BTN_GAP - MOTD_BTN_H ) );
+	h = max( 1, min( size[1], ScreenHeight - MOTD_MARGIN * 2 - MOTD_PAD * 2 - MOTD_TITLE_H - MOTD_BTN_GAP - MOTD_BTN_H ) );
 }
 
 int CHudMOTD :: Init( void )
@@ -115,6 +116,7 @@ void CHudMOTD :: Deactivate( void )
 	m_iBtnY = -10000;
 	m_iBtnW = 0;
 	m_iPressBtn = -1;
+	m_iFinger = -1;
 	m_bMouse = false;
 
 	if( g_iMobileAPIVersion )
@@ -136,6 +138,7 @@ int CHudMOTD::Activate( const char *url )
 	m_iFlags |= HUD_DRAW;
 	m_bShow = true;
 
+	strncpy( m_szTitle, gHUD.m_szServerName, sizeof( m_szTitle ) );
 	if( g_iMobileAPIVersion )
 		gMobileAPI.pfnTouchSetClientOnly( true );
 	CSW_SetVisible( true );
@@ -339,7 +342,7 @@ int CHudMOTD :: Draw( float flTime )
 	}
 
 	const int pw = bw + MOTD_PAD * 2;
-	const int ph = bh + MOTD_PAD * 2 + MOTD_BTN_GAP + MOTD_BTN_H;
+	const int ph = bh + MOTD_PAD * 2 + MOTD_TITLE_H + MOTD_BTN_GAP + MOTD_BTN_H;
 	const int px = ( ScreenWidth - pw ) / 2;
 	const int py = ( ScreenHeight - ph ) / 2;
 	const float sx = (float)TrueWidth / ScreenWidth;
@@ -357,6 +360,7 @@ int CHudMOTD :: Draw( float flTime )
 	m_iBtnX[BTN_REFRESH] = left + bw - m_iBtnW;
 
 	DrawUtils::DrawRectangle( px, py, pw, ph );
+	DrawUtils::DrawHudString( left, py + MOTD_PAD, left + bw, m_szTitle, 255, 180, 0 );
 
 	gEngfuncs.GetMousePosition( &mx, &my );
 
@@ -382,7 +386,7 @@ int CHudMOTD :: Draw( float flTime )
 								  255, hot ? 255 : 180, hot ? 255 : 0 );
 	}
 
-	CSW_Draw( bw * sx, bh * sy, ( px + MOTD_PAD ) * sx, ( py + MOTD_PAD ) * sy );
+	CSW_Draw( bw * sx, bh * sy, left * sx, ( py + MOTD_PAD + MOTD_TITLE_H ) * sy );
 #endif
 	return 1;
 }

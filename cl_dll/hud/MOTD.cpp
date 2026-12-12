@@ -386,6 +386,10 @@ int CHudMOTD :: Draw( float flTime )
 								  255, hot ? 255 : 180, hot ? 255 : 0 );
 	}
 
+	// orange border aroud the web page
+	const int pageY = py + MOTD_PAD + MOTD_TITLE_H;
+	DrawUtils::DrawRectangle( left - 1, pageY - 1, bw + 2, bh + 2 );
+
 	CSW_Draw( bw * sx, bh * sy, left * sx, ( py + MOTD_PAD + MOTD_TITLE_H ) * sy );
 #endif
 	return 1;

@@ -67,6 +67,8 @@ void CHudMenu :: InitHUDData( void )
 {
 	m_fMenuDisplayed = 0;
 	m_bitsValidSlots = 0;
+	m_iPendingMenu = 0;
+	m_iFlags &= ~HUD_THINK;
 	Reset();
 }
 
@@ -83,6 +85,8 @@ int CHudMenu :: VidInit( void )
 
 int CHudMenu :: Draw( float flTime )
 {
+	if ( gHUD.m_MOTD.m_bShow ) // cause idk how to did it right
+		return 1;
 	// check for if menu is set to disappear
 	if ( m_flShutoffTime > 0 )
 	{
@@ -126,6 +130,24 @@ int CHudMenu :: Draw( float flTime )
 	}
 
 	return 1;
+}
+
+void CHudMenu :: Think( void )
+{
+	if( gHUD.m_MOTD.m_bShow )
+		return;
+
+	m_iFlags &= ~HUD_THINK;
+
+	const int menuType = m_iPendingMenu;
+	m_iPendingMenu = 0;
+
+	// the text menu could have been closed or timed out in the meantime
+	if( menuType == MENU_NUMERICAL_MENU && !m_fMenuDisplayed )
+		return;
+
+	if( menuType )
+		ShowVGUIMenu( menuType );
 }
 
 // selects an item from the menu
@@ -239,6 +261,7 @@ int CHudMenu::MsgFunc_VGUIMenu( const char *pszName, int iSize, void *pbuf )
 int CHudMenu::MsgFunc_BuyClose(const char *pszName, int iSize, void *pbuf)
 {
 	Touch_CloseMenu();
+	m_iPendingMenu = 0;
 
 	if (g_pMenu)
 		g_pMenu->HideVGUIMenu();
@@ -274,6 +297,16 @@ void CHudMenu::UserCmd_OldStyleMenuClose()
 
 void CHudMenu::ShowVGUIMenu( int menuType )
 {
+	// the MOTD is on top and takes the input, show the menu once it's closed.
+	// A text menu is drawn after the MOTD anyway, don't let it drop a queued VGUI menu
+	if( gHUD.m_MOTD.m_bShow )
+	{
+		if( menuType != MENU_NUMERICAL_MENU || !m_iPendingMenu )
+			m_iPendingMenu = menuType;
+		m_iFlags |= HUD_THINK;
+		return;
+	}
+
 	int team = g_PlayerExtraInfo[gHUD.m_Scoreboard.m_iPlayerNum].teamnumber;
 	int haveCancel = team != TEAM_UNASSIGNED ? 1 : 0;
 

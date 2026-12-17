@@ -164,6 +164,9 @@ static void DrawIconOnButton( int x1, int y1, int wide, int tall, int hTex, int 
 
 int CHudSpectatorGui::Draw( float flTime )
 {
+	if ( gHUD.m_MOTD.m_bShow ) // cause idk how to did it right
+		return 1;
+
 	if( !g_iUser1 )
 	{
 		if( m_menuFlags & ROOT_MENU )

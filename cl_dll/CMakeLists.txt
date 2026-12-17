@@ -73,9 +73,21 @@ else()
 	add_definitions(-D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_DEPRECATE)
 endif()
 
+if(BUILD_CSWEB)
+	include_directories(${CSWEB_INCLUDE_DIR})
+	include_directories(cs_web)
+	file(GLOB CS_WEB_SRC "cs_web/*.cpp")
+	list(APPEND CS_CLIENT_SRC ${CS_WEB_SRC})
+	add_definitions(-D_CSWEB_ENABLE=1)
+endif()
+
 add_library(${CLIENT_LIB} SHARED ${CS_CLIENT_SRC})
 
 set_target_postfix(${CLIENT_LIB})
+
+if(BUILD_CSWEB)
+	target_compile_definitions(${CLIENT_LIB} PRIVATE CSWEB_LIB_FILE="${CSWEB_BINARY}")
+endif()
 
 install(TARGETS ${CLIENT_LIB}
 	DESTINATION "${GAME_DIR}/${CLIENT_INSTALL_DIR}/"
